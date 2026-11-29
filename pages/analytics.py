@@ -174,30 +174,6 @@ WINE_COLORS = {
     "Dessert/Port": "#A0522D",
 }
 
-
-def build_correlation_heatmap(table):
-    """Heatmap of the Spearman correlations between wine features.
-
-    Args:
-        table (pd.DataFrame): Output of ``build_feature_table``.
-
-    Returns:
-        plotly.graph_objects.Figure: Annotated heatmap from -1 to 1.
-    """
-    corr = spearman_matrix(table, list(CORR_LABELS)).rename(
-        index=CORR_LABELS, columns=CORR_LABELS
-    )
-    fig = px.imshow(
-        corr,
-        text_auto=".2f",
-        zmin=-1,
-        zmax=1,
-        color_continuous_scale="RdBu_r",
-    )
-    fig.update_layout(coloraxis_colorbar_title="Spearman ρ")
-    return fig
-
-
 def build_age_chart(rated):
     """Bar chart of the mean rating by age of the wine when it was rated.
 
@@ -275,13 +251,6 @@ feature_table = build_feature_table(raw_wines, compute_wine_rating_stats(ratings
 rated = add_wine_age(ratings)
 
 st.header("Beyond the ratings: what do wines have in common?")
-
-st.subheader("Which wine features go together?")
-st.caption(
-    "Spearman correlations between wine characteristics. Red means the two "
-    "grow together, blue means one goes up as the other goes down."
-)
-st.plotly_chart(build_correlation_heatmap(feature_table), use_container_width=True)
 
 st.subheader("Do stronger wines get better ratings?")
 rho, p_value, n = spearman_test(feature_table["ABV"], feature_table["mean_rating"])
