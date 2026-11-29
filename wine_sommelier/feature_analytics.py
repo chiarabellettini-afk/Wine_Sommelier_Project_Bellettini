@@ -60,20 +60,6 @@ def build_feature_table(wines, stats_df):
     )
     return table.drop(columns="WineID")
 
-
-def spearman_matrix(table, columns):
-    """Compute the Spearman correlation matrix of the given columns.
-
-    Args:
-        table (pd.DataFrame): Table with numeric columns.
-        columns (list[str]): Columns to correlate.
-
-    Returns:
-        pd.DataFrame: Square matrix of Spearman coefficients.
-    """
-    return table[columns].corr(method="spearman")
-
-
 def spearman_test(x, y):
     """Spearman correlation between two columns, ignoring missing rows.
 
@@ -89,24 +75,6 @@ def spearman_test(x, y):
         return np.nan, np.nan, len(data)
     res = stats.spearmanr(data.iloc[:, 0], data.iloc[:, 1])
     return float(res.statistic), float(res.pvalue), len(data)
-
-
-def add_wine_age(ratings):
-    """Add the age of the wine (in years) at the time it was rated.
-
-    Args:
-        ratings (pd.DataFrame): Ratings table with "Vintage" and "Date".
-
-    Returns:
-        pd.DataFrame: Copy of the table with a numeric "Age" column.
-        Non-vintage wines and negative ages become NaN.
-    """
-    data = ratings.copy()
-    year = pd.to_datetime(data["Date"], errors="coerce").dt.year
-    data["Age"] = year - pd.to_numeric(data["Vintage"], errors="coerce")
-    data.loc[data["Age"] < 0, "Age"] = np.nan
-    return data
-
 
 def food_cooccurrence(wines, top_n=12):
     """Count how often the most common foods are recommended together.
