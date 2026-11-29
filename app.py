@@ -13,7 +13,6 @@ from wine_sommelier.data_loader import DATA_DIR, missing_datasets
 
 st.set_page_config(page_title="Wine Sommelier", page_icon="🍷", layout="wide")
 st.title("Wine Sommelier")
-st.subheader("A web app to suggest wine pairing based on the food")
 
 missing = missing_datasets()
 if missing:
