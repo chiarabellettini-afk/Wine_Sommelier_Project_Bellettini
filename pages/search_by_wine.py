@@ -7,7 +7,7 @@ import plotly.express as px
 import streamlit as st
 
 from wine_sommelier.data_loader import load_wines
-from wine_sommelier.pairing import suggest_food
+from wine_sommelier.pairing import (suggest_food, CATEGORY_COLORS, FOOD_CATEGORY)
 from wine_sommelier.user_store import load_user_info
 
 FOOD_EMOJI = {
@@ -47,18 +47,19 @@ def build_pairings_chart(food_count):
         food_count (collections.Counter): Count of every food found.
 
     Returns:
-        plotly.graph_objects.Figure: The bar chart, sorted by count.
+        plotly.graph_objects.Figure: The bar chart, sorted by count and
+        coloured by food category.
     """
     data = pd.DataFrame(food_count.most_common(), columns=["Food", "Count"])
-    data = data.sort_values("Count", ascending=False)
+    data["Category"] = data["Food"].map(FOOD_CATEGORY)
     fig = px.bar(
         data,
         x="Food",
         y="Count",
-        color="Food",
+        color="Category",
+        color_discrete_map=CATEGORY_COLORS,
         category_orders={"Food": data["Food"].tolist()},
     )
-    fig.update_layout(showlegend=False)
     fig.update_traces(
         hovertemplate="<b>Food </b>%{x}<br><b>Count </b>%{y}<extra></extra>"
     )
