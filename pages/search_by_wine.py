@@ -70,7 +70,9 @@ user_info = load_user_info()
 wines = load_wines(user_info)
 
 st.subheader("Search by wine")
-selected_wine = st.selectbox("Select wine", wines["WineName"].dropna().unique())
+selected_name = st.selectbox("Select wine", wines["DisplayName"].unique())
+wine_row = wines[wines["DisplayName"] == selected_name].iloc[0]
+selected_wine = wine_row["WineName"]
 wine_row = wines[wines["WineName"] == selected_wine].iloc[0]
 
 harmonize = wine_row["Harmonize"]
