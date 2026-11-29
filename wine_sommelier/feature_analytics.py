@@ -134,3 +134,35 @@ def food_cooccurrence(wines, top_n=12):
     np.fill_diagonal(counts, np.nan)
     matrix = pd.DataFrame(counts, index=top, columns=top)
     return matrix
+
+def food_by_wine_type(wines, types, top_n=10, as_share=True):
+    """Count how often each food is paired with each wine type.
+
+    Args:
+        wines (pd.DataFrame): Wine table with "Type" and "Harmonize" columns.
+        types (list[str]): Wine types to include (they become the columns).
+        top_n (int): Number of foods to keep, the most common ones among the
+            selected wines.
+        as_share (bool): If True, each cell is the share of the wines of that
+            type that list the food (0 to 1); otherwise the number of wines.
+
+    Returns:
+        pd.DataFrame: Foods (rows) by wine types (columns). Column names
+        include the number of wines of that type, e.g. "Red (53 wines)".
+        Wines without food pairings are ignored.
+    """
+    data = wines[wines["Type"].isin(types)].dropna(subset=["Harmonize"])
+    data = data[data["Harmonize"] != "N/A"].copy()
+    data["Food"] = data["Harmonize"].apply(ast.literal_eval)
+    data = data.explode("Food")
+    top = data["Food"].value_counts().head(top_n).index
+    counts = (
+        data.groupby(["Food", "Type"]).size().unstack(fill_value=0)
+        .reindex(index=top, columns=types, fill_value=0)
+    )
+    sizes = wines[wines["Type"].isin(types)].groupby("Type").size()
+    sizes = sizes.reindex(types, fill_value=0)
+    if as_share:
+        counts = counts / sizes.where(sizes > 0)
+    counts.columns = [f"{t} ({sizes[t]} wines)" for t in types]
+    return counts
