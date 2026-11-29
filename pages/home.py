@@ -7,7 +7,7 @@ import streamlit as st
 from wine_sommelier.data_loader import load_wines, load_wines_raw
 from wine_sommelier.user_store import load_user_info, toggle_favorite
 
-DISPLAY_COLUMNS = ["Btn", "WineName", "Type", "Body", "Rating"]
+ORDER_COLUMNS = ["Btn", "WineName", "Type", "Body", "Harmonize", "Rating"]
 
 
 def toggle_fav(df, key):
@@ -36,10 +36,13 @@ def build_config(df, key):
         dict: Column configuration to pass to ``st.dataframe``.
     """
     return {
-        "WineName": st.column_config.TextColumn("WineName"),
+        "WineName": st.column_config.TextColumn("Wine Name"),
         "Btn": st.column_config.ButtonColumn(
-            " ", on_click=toggle_fav, args=(df, key), key=key
+            " ", on_click=toggle_fav, args=(df, key), key=key,
+        
         ),
+        "Harmonize": st.column_config.ListColumn("All suggested pairings", width="large")
+
     }
 
 
@@ -74,18 +77,19 @@ st.subheader("Search pairings by food:")
 selected_food = st.selectbox("Select food", all_food)
 suggested_wines = wines[wines["Harmonize"].apply(has_food, food=selected_food)]
 
-st.write(f"Suggested wines to pair with {selected_food.lower()}:")
+st.write(f"Suggested wines to pair with **{selected_food.lower()}**:")
 st.dataframe(
-    suggested_wines,
+    suggested_wines.assign(Harmonize=wines["Harmonize"].apply(lambda h: ast.literal_eval(h) if isinstance(h, str) and h != "N/A" else [])),
     column_config=build_config(suggested_wines, "fav1"),
-    column_order=DISPLAY_COLUMNS,
+    column_order=ORDER_COLUMNS,
     hide_index=True,
 )
 
 st.subheader("Complete list of wines:")
-st.dataframe(
-    wines,
-    column_config=build_config(wines, "fav2"),
-    column_order=DISPLAY_COLUMNS,
-    hide_index=True,
-)
+with st.expander(""):    
+    st.dataframe(
+        wines.assign(Harmonize=wines["Harmonize"].apply(lambda h: ast.literal_eval(h) if isinstance(h, str) and h != "N/A" else [])),
+        column_config=build_config(wines, "fav2"),
+        column_order=ORDER_COLUMNS,
+        hide_index=True,
+    )
