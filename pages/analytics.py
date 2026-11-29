@@ -38,7 +38,7 @@ def build_rating_distribution(ratings):
     Returns:
         plotly.graph_objects.Figure: The histogram.
     """
-    fig = px.histogram(ratings, x="Rating")
+    fig = px.histogram(ratings, x="Rating", color_discrete_sequence=["#ffc300"])
     fig.update_layout(yaxis_title="Number of ratings", bargap=0.1)
     return fig
 
@@ -71,35 +71,6 @@ def build_top_wines_chart(wines, top_n=TOP_N):
     fig.update_layout(xaxis_title="Mean rating (95% CI)", yaxis_title="")
     return fig
 
-
-def build_vintage_chart(ratings, rho, p_value):
-    """Plot the mean rating for each vintage year.
-
-    Args:
-        ratings (pd.DataFrame): Ratings table with "Vintage" and "Rating".
-        rho (float): Spearman coefficient, shown in the title.
-        p_value (float): Spearman p-value, shown in the title.
-
-    Returns:
-        plotly.graph_objects.Figure: Scatter plot, one point per vintage,
-        sized by the number of ratings.
-    """
-    data = ratings.copy()
-    data["Vintage"] = pd.to_numeric(data["Vintage"], errors="coerce")
-    by_year = (
-        data.dropna(subset=["Vintage"])
-        .groupby("Vintage")["Rating"]
-        .agg(mean_rating="mean", n_ratings="count")
-        .reset_index()
-    )
-    fig = px.scatter(by_year, x="Vintage", y="mean_rating", size="n_ratings")
-    fig.update_layout(
-        title=f"Spearman ρ = {rho:.3f} (p = {p_value:.4f})",
-        yaxis_title="Mean rating",
-    )
-    return fig
-
-
 def build_rating_by_type_chart(ratings, wines):
     """Compare the rating distribution of each wine type.
 
@@ -122,6 +93,12 @@ wines = load_wines(user_info)
 ratings = load_ratings()
 vintage_corr = analyze_vintage_correlation(ratings)
 
+st.title("Analytics")
+st.subheader("Distribution of ratings")
+st.plotly_chart(build_rating_distribution(ratings), use_container_width=True)
+
+st.subheader("A statistical analysis on ratings")
+
 with st.expander("Rating & Vintage Statistical Insights"):
     st.write(
         f"Vintage vs. Rating Spearman $\\rho$: **{vintage_corr['rho']:.3f}** "
@@ -132,21 +109,12 @@ with st.expander("Rating & Vintage Statistical Insights"):
         hide_index=True,
     )
 
-st.subheader("Distribution of ratings")
-st.plotly_chart(build_rating_distribution(ratings), use_container_width=True)
-
 st.subheader(f"Top {TOP_N} wines by Bayesian score")
 st.caption(
     "Dots show the mean rating, bars the 95% confidence interval. Wines with "
     "few ratings have wide intervals."
 )
 st.plotly_chart(build_top_wines_chart(wines), use_container_width=True)
-
-st.subheader("Mean rating by vintage")
-st.plotly_chart(
-    build_vintage_chart(ratings, vintage_corr["rho"], vintage_corr["p_value"]),
-    use_container_width=True,
-)
 
 st.subheader("Ratings by wine type")
 st.plotly_chart(
@@ -270,3 +238,4 @@ st.plotly_chart(build_age_chart(rated), use_container_width=True)
 
 st.subheader("Which foods are recommended together?")
 st.plotly_chart(build_cooccurrence_heatmap(raw_wines), use_container_width=True)
+
