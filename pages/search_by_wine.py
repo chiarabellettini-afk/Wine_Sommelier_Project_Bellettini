@@ -10,18 +10,31 @@ from wine_sommelier.data_loader import load_wines
 from wine_sommelier.pairing import suggest_food
 from wine_sommelier.user_store import load_user_info
 
+FOOD_EMOJI = {
+"Beef": "🥩", "Game Meat": "🦌", "Poultry": "🍗", "Lamb": "🐑",
+"Veal": "🐄", "Pasta": "🍝", "Vegetarian": "🥦", "Appetizer": "🥨",
+"Shellfish": "🦐", "Snack": "🍿", "Maturated Cheese": "🧀", "Pork": "🐖",
+"Soft Cheese": "🧀", "Rich Fish": "🐟", "Lean Fish": "🐟",
+"Blue Cheese": "🧀", "Hard Cheese": "🧀", "Chicken": "🐔",
+"Seafood": "🦞", "Sweet Dessert": "🍰", "Spicy Food": "🌶️", "Fruit": "🍎",
+"Salad": "🥗", "Cured Meat": "🥓", "Fruit Dessert": "🥧", "Grilled": "🔥",
+"Cake": "🎂", "Goat Cheese": "🐐", "Fish": "🐟", "Tomato Dishes": "🍅",
+"Aperitif": "🥂", "Mushrooms": "🍄", "Pizza": "🍕", "Risotto": "🍚",
+"Cold Cuts": "🥪", "Light Stews": "🍲", "Barbecue": "🍖", "Cream": "🥛",
+"Chocolate": "🍫", "French Fries": "🍟",
+}
 
 def format_food_list(foods):
-    """Join foods into a readable sentence fragment.
+    """Join foods into a readable sentence fragment, with an emoji each.
 
     Args:
         foods (list[str]): Food names.
 
     Returns:
-        str: e.g. "beef, lamb and pasta"; a single food is returned as is,
-        and an empty list gives an empty string.
+        str: e.g. "🥩 beef, 🐑 lamb and 🍝 pasta"; a single food is returned
+        with its emoji, and an empty list gives an empty string.
     """
-    foods = [food.lower() for food in foods]
+    foods = [f"{FOOD_EMOJI.get(food, '🍽️')} {food.lower()}" for food in foods]
     if len(foods) > 1:
         return ", ".join(foods[:-1]) + " and " + foods[-1]
     return foods[0] if foods else ""
@@ -59,15 +72,17 @@ selected_wine = st.selectbox("Select wine", wines["WineName"].dropna().unique())
 wine_row = wines[wines["WineName"] == selected_wine].iloc[0]
 
 harmonize = wine_row["Harmonize"]
-if isinstance(harmonize, str) and harmonize != "N/A":
-    formatted_foods = format_food_list(ast.literal_eval(harmonize))
-    st.write(f"Recommended food pairings for {selected_wine} are {formatted_foods}")
-else:
-    st.write(f"No food pairings available for {selected_wine}")
+with st.container(border=True):
+    if isinstance(harmonize, str) and harmonize != "N/A":
+        st.write(f"Recommended food pairings for {selected_wine}:")
+        st.markdown(f"##### {format_food_list(ast.literal_eval(harmonize))}")
+    else:
+        st.write(f"No food pairings available for {selected_wine}")
 
 st.subheader(
     f"{wine_row['Type']} wines with {wine_row['Body'].lower()} body "
     "are usually paired with:"
 )
 _, food_count = suggest_food(wines, wine_row["Type"], wine_row["Body"], 100)
-st.plotly_chart(build_pairings_chart(food_count), use_container_width=True)
+with st.expander("", expanded=True):
+    st.plotly_chart(build_pairings_chart(food_count), use_container_width=True)
