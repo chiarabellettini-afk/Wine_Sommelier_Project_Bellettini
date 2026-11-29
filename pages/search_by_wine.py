@@ -69,6 +69,7 @@ def build_pairings_chart(food_count):
 user_info = load_user_info()
 wines = load_wines(user_info)
 
+st.subheader("Search by wine")
 selected_wine = st.selectbox("Select wine", wines["WineName"].dropna().unique())
 wine_row = wines[wines["WineName"] == selected_wine].iloc[0]
 
