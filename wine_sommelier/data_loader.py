@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from wine_sommelier.rating_analytics import compute_wine_rating_stats
+from wine_sommelier.user_store import toggle_favorite
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 WINES_FILE = "XWines_Test_100_wines.csv"
@@ -63,3 +64,41 @@ def load_wines(user_info):
     wines = wines.merge(stats, on="WineID", how="left")
     wines["Rating"] = wines["mean_rating"].round(1)
     return wines
+
+ORDER_COLUMNS = ["Btn", "WineName", "Type", "Body", "Harmonize", "Rating"]
+
+
+def toggle_fav(df, key):
+    """Toggle the favorite status of the wine in the clicked table row.
+
+    Used as the ``on_click`` callback of the favorites button column.
+
+    Args:
+        df (pd.DataFrame): The table that was displayed (needed to map the
+            clicked row position to a WineID).
+        key (str): Streamlit key of the table, used to read the clicked row
+            from ``st.session_state``.
+    """
+    row = st.session_state[key]["row"]
+    toggle_favorite(int(df.iloc[row]["WineID"]))
+
+
+def build_config(df, key):
+    """Build the column configuration for a wine table.
+
+    Args:
+        df (pd.DataFrame): The table that will be displayed.
+        key (str): Unique Streamlit key for the table's button column.
+
+    Returns:
+        dict: Column configuration to pass to ``st.dataframe``.
+    """
+    return {
+        "WineName": st.column_config.TextColumn("Wine Name"),
+        "Btn": st.column_config.ButtonColumn(
+            " ", on_click=toggle_fav, args=(df, key), key=key,
+        
+        ),
+        "Harmonize": st.column_config.ListColumn("All suggested pairings", width="large")
+
+    }
