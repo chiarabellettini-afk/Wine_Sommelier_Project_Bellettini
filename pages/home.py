@@ -1,12 +1,11 @@
 """Home page: suggest wines to pair with a chosen food."""
 
 import ast
-
 import streamlit as st
 
 from wine_sommelier.data_loader import load_wines, load_wines_raw
 from wine_sommelier.user_store import load_user_info
-from wine_sommelier.data_loader import build_config, ORDER_COLUMNS, toggle_fav
+from wine_sommelier.ui import build_config, ORDER_COLUMNS
 
 
 def has_food(harmonize, food):
@@ -42,7 +41,7 @@ suggested_wines = wines[wines["Harmonize"].apply(has_food, food=selected_food)]
 
 st.write(f"Suggested wines to pair with **{selected_food.lower()}**:")
 st.dataframe(
-    suggested_wines.assign(Harmonize=wines["Harmonize"].apply(lambda h: ast.literal_eval(h) if isinstance(h, str) and h != "N/A" else [])),
+    suggested_wines.assign(Harmonize=suggested_wines["Harmonize"].apply(lambda h: ast.literal_eval(h) if isinstance(h, str) and h != "N/A" else [])),
     column_config=build_config(suggested_wines, "fav1"),
     column_order=ORDER_COLUMNS,
     hide_index=True,
