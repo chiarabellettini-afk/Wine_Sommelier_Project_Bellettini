@@ -8,6 +8,9 @@ USER_INFO_PATH = os.path.join(
 )
 DEFAULT_INFO = {"Custom_wine": [], "Favorites": []}
 
+def default_info():
+    """Return a fresh default user info dictionary."""
+    return {"Custom_wine": [], "Favorites": []}
 
 def save_user_info(user_info):
     """Write the user info dictionary to the JSON file.
@@ -27,13 +30,12 @@ def load_user_info():
         structure is returned (the file itself is not overwritten).
     """
     if not os.path.exists(USER_INFO_PATH):
-        save_user_info(dict(DEFAULT_INFO, Custom_wine=[], Favorites=[]))
+        save_user_info(default_info())
     try:
         with open(USER_INFO_PATH) as f:
             return json.load(f)
     except (json.JSONDecodeError, ValueError):
-        return {"Custom_wine": [], "Favorites": []}
-
+        return default_info()
 
 def toggle_favorite(wine_id):
     """Add the wine to the favorites, or remove it if already there.
