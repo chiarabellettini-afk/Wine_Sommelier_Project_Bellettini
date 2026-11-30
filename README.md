@@ -8,6 +8,7 @@ A Streamlit web app that suggests **wine pairings for a given food**, and **food
 - **Search by Wine**: pick a wine and see its recommended food pairings, together with a bar chart of the foods most often paired with wines of the same type and body.
 - **Add Wine**: add a custom wine by choosing a name, a type and a body. The app suggests its 5 most likely food pairings by looking at the wines with the same type and body (if none exist, it falls back to wines of the same type). Custom wines can also be deleted.
 - **Analytics**: explore rating statistics for each wine (number of ratings, mean rating, Bayesian weighted score and 95% confidence interval), plus the Spearman correlation between vintage year and rating.
+- **Backup**: it's possible to download a copy of the user data thanks to a button on the sidebar
 
 ## Data
 
