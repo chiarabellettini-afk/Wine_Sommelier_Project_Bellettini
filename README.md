@@ -4,11 +4,11 @@ A Streamlit web app that suggests **wine pairings for a given food**, and **food
 
 ## Features
 
-- **Home**: pick a food and see the wines that go well with it, plus the complete list of wines. Click the star (☆ / ⭐) next to a wine to add or remove it from your favorites.
+- **Home**: pick a food and see the wines that go well with it. Click the star (☆ / ⭐) next to a wine to add or remove it from your favorites.
 - **Search by Wine**: pick a wine and see its recommended food pairings, together with a bar chart of the foods most often paired with wines of the same type and body.
 - **Add Wine**: add a custom wine by choosing a name, a type and a body. The app suggests its 5 most likely food pairings by looking at the wines with the same type and body (if none exist, it falls back to wines of the same type). Custom wines can also be deleted.
-- **Analytics**: explore rating statistics for each wine (number of ratings, mean rating, Bayesian weighted score and 95% confidence interval), plus the Spearman correlation between vintage year and rating.
-- **Backup**: it's possible to download a copy of the user data thanks to a button on the sidebar
+- **Analytics** (three tabs): rating distribution, statistics per wine (mean, Bayesian score, 95% confidence interval), top wines and the vintage-rating correlation; a heatmap of which foods go with which wine type; and wine features (alcohol vs rating, foods recommended together).
+- **Complete list and backup**: an expander below every page shows all the wines. The sidebar has a button to download a backup of your favorites and custom wines. If `user_info.json` is corrupted, the app keeps a copy as `user_info.backup-<date>.json` and shows a warning.
 
 ## Data
 
@@ -103,7 +103,7 @@ The app opens in your browser at `http://localhost:8501`. Press `Ctrl + C` in th
 
 ```text
 Wine_Sommelier_Project_Bellettini/
-├── app.py                  # entry point: page config + navigation only
+├── app.py                  # entry point: dataset check, navigation, wine list below
 ├── requirements.txt        # Python dependencies and exact versions
 ├── user_info.json          # persisted user data (favorites, custom wines)
 ├── data/                   # datasets (download separately, see Setup)
@@ -111,11 +111,11 @@ Wine_Sommelier_Project_Bellettini/
 │   ├── home.py             # pairings by food
 │   ├── search_by_wine.py   # food pairings by wine
 │   ├── add_wine.py         # add / delete custom wines
-│   └── analytics.py        # rating statistics and vintage correlation
+│   └── analytics.py        # ratings, food and wine feature charts
 └── wine_sommelier/
     ├── __init__.py
     ├── data_loader.py      # CSV loading and building the wine table
-    ├── feature_analytics.py# feature-level analytics and aggregations
+    ├── feature_analytics.py# ABV correlation, food by wine type, food co-occurrence
     ├── pairing.py          # food pairing recommendation algorithm
     ├── rating_analytics.py # rating statistics (CIs, Bayesian score)
     ├── ui.py               # shared Streamlit UI helpers and components
