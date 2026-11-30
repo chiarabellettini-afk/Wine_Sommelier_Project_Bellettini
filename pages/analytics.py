@@ -6,19 +6,16 @@ import streamlit as st
 from wine_sommelier.data_loader import load_ratings, load_wines, load_wines_raw
 from wine_sommelier.feature_analytics import (
     build_feature_table,
+    food_by_wine_type,
     food_cooccurrence,
     spearman_test,
-    food_by_wine_type
 )
-from wine_sommelier.rating_analytics import (
-    analyze_vintage_correlation,
-    compute_wine_rating_stats,
-)
+from wine_sommelier.rating_analytics import analyze_vintage_correlation
 from wine_sommelier.user_store import load_user_info
 
 
 STATS_COLUMNS = [
-    "WineName",
+    "DisplayName",
     "rating_count",
     "mean_rating",
     "bayesian_score",
@@ -26,12 +23,13 @@ STATS_COLUMNS = [
     "ci_high",
 ]
 TOP_N = 15
+
 user_info = load_user_info()
 wines = load_wines(user_info)
 ratings = load_ratings()
 vintage_corr = analyze_vintage_correlation(ratings)
 raw_wines = load_wines_raw()
-feature_table = build_feature_table(raw_wines, compute_wine_rating_stats(ratings))
+feature_table = build_feature_table(wines)
 
 MAX_ABV = 25
 WINE_COLORS = {
@@ -48,6 +46,7 @@ tab_ratings, tab_food, tab_features = st.tabs([
     "Food",
     "Wine Features",
 ])
+
 
 def build_rating_distribution(ratings):
     """Create a histogram of all the ratings.
@@ -68,7 +67,7 @@ def build_top_wines_chart(wines, top_n=TOP_N):
 
     Args:
         wines (pd.DataFrame): Wine table with the columns produced by
-            ``compute_wine_rating_stats``.
+            ``compute_wine_rating_stats`` and a "DisplayName" column.
         top_n (int): Number of wines to show.
 
     Returns:
@@ -83,13 +82,14 @@ def build_top_wines_chart(wines, top_n=TOP_N):
     fig = px.scatter(
         data,
         x="mean_rating",
-        y="WineName",
+        y="DisplayName",
         error_x=data["ci_high"] - data["mean_rating"],
         error_x_minus=data["mean_rating"] - data["ci_low"],
         hover_data=["rating_count", "bayesian_score"],
     )
     fig.update_layout(xaxis_title="Mean rating (95% CI)", yaxis_title="")
     return fig
+
 
 def build_food_type_heatmap(matrix, as_share=True):
     """Heatmap of the foods paired with each wine type.
@@ -115,6 +115,7 @@ def build_food_type_heatmap(matrix, as_share=True):
     fig.update_layout(xaxis_title="", yaxis_title="", height=80 + 40 * len(matrix))
     return fig
 
+
 def build_abv_chart(table):
     """Scatter plot of alcohol content against mean rating.
 
@@ -135,7 +136,7 @@ def build_abv_chart(table):
         color_discrete_map=WINE_COLORS,
         category_orders={"Type": list(WINE_COLORS)},
         size="rating_count",
-        hover_name="WineName",
+        hover_name="DisplayName",
     )
     fig.update_traces(marker_line_width=1, marker_line_color="rgba(0, 0, 0, 0.4)")
     fig.update_layout(xaxis_title="Alcohol (ABV %)", yaxis_title="Mean rating")
@@ -160,10 +161,11 @@ def build_cooccurrence_heatmap(wines):
     fig.update_layout(coloraxis_colorbar_title="Wines")
     return fig
 
+
 with tab_ratings:
 
     st.subheader("Distribution of ratings")
-    st.plotly_chart(build_rating_distribution(ratings), use_container_width=True)
+    st.plotly_chart(build_rating_distribution(ratings), width="stretch")
     st.subheader("A statistical analysis on ratings")
 
     with st.expander("Rating & Vintage Statistical Insights"):
@@ -181,7 +183,8 @@ with tab_ratings:
         "Dots show the mean rating, bars the 95% confidence interval. Wines with "
         "few ratings have wide intervals."
     )
-    st.plotly_chart(build_top_wines_chart(wines), use_container_width=True)
+    st.plotly_chart(build_top_wines_chart(wines), width="stretch")
+
 
 with tab_food:
     st.subheader("Which foods go with which wine type?")
@@ -208,6 +211,7 @@ with tab_food:
     else:
         st.info("Select at least one wine type.")
 
+
 with tab_features:
 
     st.header("What do wines have in common?")
@@ -218,8 +222,7 @@ with tab_features:
         f"Spearman ρ = {rho:.2f} (p = {p_value:.4f}, n = {n} wines). "
         f"Wines above {MAX_ABV}% ABV are not shown."
     )
-    st.plotly_chart(build_abv_chart(feature_table), use_container_width=True)
+    st.plotly_chart(build_abv_chart(feature_table), width="stretch")
 
     st.subheader("Which foods are recommended together?")
-    st.plotly_chart(build_cooccurrence_heatmap(raw_wines), use_container_width=True)
-
+    st.plotly_chart(build_cooccurrence_heatmap(raw_wines), width="stretch")
