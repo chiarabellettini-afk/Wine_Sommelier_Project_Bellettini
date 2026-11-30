@@ -104,6 +104,7 @@ The app opens in your browser at `http://localhost:8501`. Press `Ctrl + C` in th
 Wine_Sommelier_Project_Bellettini/
 ├── app.py                  # entry point: page config + navigation only
 ├── requirements.txt        # Python dependencies and exact versions
+├── user_info.json          # persisted user data (favorites, custom wines)
 ├── data/                   # datasets (download separately, see Setup)
 ├── pages/
 │   ├── home.py             # pairings by food
@@ -112,9 +113,11 @@ Wine_Sommelier_Project_Bellettini/
 │   └── analytics.py        # rating statistics and vintage correlation
 └── wine_sommelier/
     ├── __init__.py
-    ├── pairing.py          # food pairing recommendation algorithm
-    ├── rating_analytics.py # rating statistics (CIs, Bayesian score, Spearman)
     ├── data_loader.py      # CSV loading and building the wine table
+    ├── feature_analytics.py# feature-level analytics and aggregations
+    ├── pairing.py          # food pairing recommendation algorithm
+    ├── rating_analytics.py # rating statistics (CIs, Bayesian score)
+    ├── ui.py               # shared Streamlit UI helpers and components
     └── user_store.py       # JSON read/write, favorites, custom wines
 ```
 
