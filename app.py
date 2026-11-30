@@ -1,15 +1,16 @@
 """
 Wine Sommelier - Streamlit entry point.
 
-This file only declares the pages of the app; the content of each page
-lives in the ``pages/`` folder.
+This file declares the pages of the app and shows the complete list of wines
+below each of them; the content of each page lives in the ``pages/`` folder.
 
 Run with:  streamlit run app.py
 """
 
 import streamlit as st
-from wine_sommelier.data_loader import DATA_DIR, missing_datasets
 
+from wine_sommelier.data_loader import DATA_DIR, missing_datasets
+from wine_sommelier.ui import show_wine_list
 
 st.set_page_config(page_title="Wine Sommelier", page_icon="🍷", layout="wide")
 st.title("Wine Sommelier")
@@ -30,4 +31,7 @@ pages = [
     st.Page("pages/analytics.py", title="Analytics", icon="📊"),
 ]
 
-st.navigation(pages).run()
+page = st.navigation(pages)
+page.run()
+st.subheader("Complete list of wines:")
+show_wine_list()
