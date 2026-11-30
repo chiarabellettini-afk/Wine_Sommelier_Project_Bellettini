@@ -7,22 +7,27 @@ import plotly.express as px
 import streamlit as st
 
 from wine_sommelier.data_loader import load_wines
-from wine_sommelier.pairing import (suggest_food, CATEGORY_COLORS, FOOD_CATEGORY)
+from wine_sommelier.pairing import (
+    CATEGORY_COLORS,
+    FOOD_CATEGORY,
+    suggest_food,
+)
 from wine_sommelier.user_store import load_user_info
 
 FOOD_EMOJI = {
-"Beef": "🥩", "Game Meat": "🦌", "Poultry": "🍗", "Lamb": "🐑",
-"Veal": "🐄", "Pasta": "🍝", "Vegetarian": "🥦", "Appetizer": "🥨",
-"Shellfish": "🦐", "Snack": "🍿", "Maturated Cheese": "🧀", "Pork": "🐖",
-"Soft Cheese": "🧀", "Rich Fish": "🐟", "Lean Fish": "🐟",
-"Blue Cheese": "🧀", "Hard Cheese": "🧀", "Chicken": "🐔",
-"Seafood": "🦞", "Sweet Dessert": "🍰", "Spicy Food": "🌶️", "Fruit": "🍎",
-"Salad": "🥗", "Cured Meat": "🥓", "Fruit Dessert": "🥧", "Grilled": "🔥",
-"Cake": "🎂", "Goat Cheese": "🐐", "Fish": "🐟", "Tomato Dishes": "🍅",
-"Aperitif": "🥂", "Mushrooms": "🍄", "Pizza": "🍕", "Risotto": "🍚",
-"Cold Cuts": "🥪", "Light Stews": "🍲", "Barbecue": "🍖", "Cream": "🥛",
-"Chocolate": "🍫", "French Fries": "🍟",
+    "Beef": "🥩", "Game Meat": "🦌", "Poultry": "🍗", "Lamb": "🐑",
+    "Veal": "🐄", "Pasta": "🍝", "Vegetarian": "🥦", "Appetizer": "🥨",
+    "Shellfish": "🦐", "Snack": "🍿", "Maturated Cheese": "🧀", "Pork": "🐖",
+    "Soft Cheese": "🧀", "Rich Fish": "🐟", "Lean Fish": "🐟",
+    "Blue Cheese": "🧀", "Hard Cheese": "🧀", "Chicken": "🐔",
+    "Seafood": "🦞", "Sweet Dessert": "🍰", "Spicy Food": "🌶️", "Fruit": "🍎",
+    "Salad": "🥗", "Cured Meat": "🥓", "Fruit Dessert": "🥧", "Grilled": "🔥",
+    "Cake": "🎂", "Goat Cheese": "🐐", "Fish": "🐟", "Tomato Dishes": "🍅",
+    "Aperitif": "🥂", "Mushrooms": "🍄", "Pizza": "🍕", "Risotto": "🍚",
+    "Cold Cuts": "🥪", "Light Stews": "🍲", "Barbecue": "🍖", "Cream": "🥛",
+    "Chocolate": "🍫", "French Fries": "🍟",
 }
+
 
 def format_food_list(foods):
     """Join foods into a readable sentence fragment, with an emoji each.
@@ -73,7 +78,6 @@ st.subheader("Search by wine")
 selected_name = st.selectbox("Select wine", wines["DisplayName"].unique())
 wine_row = wines[wines["DisplayName"] == selected_name].iloc[0]
 selected_wine = wine_row["WineName"]
-wine_row = wines[wines["WineName"] == selected_wine].iloc[0]
 
 harmonize = wine_row["Harmonize"]
 with st.container(border=True):
@@ -88,5 +92,5 @@ st.subheader(
     "are usually paired with:"
 )
 _, food_count = suggest_food(wines, wine_row["Type"], wine_row["Body"], 100)
-with st.expander("", expanded=True):
-    st.plotly_chart(build_pairings_chart(food_count), use_container_width=True)
+with st.container(border=True):
+    st.plotly_chart(build_pairings_chart(food_count), width="stretch")
