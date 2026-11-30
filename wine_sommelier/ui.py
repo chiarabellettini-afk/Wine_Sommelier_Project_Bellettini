@@ -16,7 +16,7 @@ from wine_sommelier.user_store import (
     toggle_favorite,
 )
 
-ORDER_COLUMNS = ["Btn", "DisplayName", "Type", "Body", "Harmonize", "Rating"]
+ORDER_COLUMNS = ["Btn", "DisplayName", "Type", "Body", "Harmonize", "ABV", "Rating"]
 
 
 def toggle_fav(df, key):
